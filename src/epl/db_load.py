@@ -7,12 +7,11 @@ Safe to run more than once: teams and matches that are already in the
 database are skipped, so a second run adds nothing.
 """
 
-import os
 import sys
 
 import psycopg
-from dotenv import load_dotenv
 
+from epl.db import connect
 from epl.loader import load_matches
 from epl.models import Match
 
@@ -33,17 +32,6 @@ INSERT_MATCH = """
     ON CONFLICT (match_date, home_team_id, away_team_id) DO NOTHING
 """
 
-
-def connect() -> psycopg.Connection:
-    """Open a connection using the settings in .env."""
-    load_dotenv()
-    return psycopg.connect(
-        host=os.environ.get("POSTGRES_HOST", "localhost"),
-        port=int(os.environ.get("POSTGRES_PORT", "5432")),
-        dbname=os.environ["POSTGRES_DB"],
-        user=os.environ["POSTGRES_USER"],
-        password=os.environ["POSTGRES_PASSWORD"],
-    )
 
 
 def team_names(matches: list[Match]) -> list[str]:
