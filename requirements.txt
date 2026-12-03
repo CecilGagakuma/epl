@@ -1,3 +1,6 @@
 pytest
 psycopg[binary]
 python-dotenv
+fastapi
+uvicorn
+httpx
