@@ -12,7 +12,7 @@ from fastapi import Depends, FastAPI
 
 from epl import repository
 from epl.db import connect
-from epl.schemas import TableRow
+from epl.schemas import MatchOut, TableRow
 
 app = FastAPI(title="EPL Stats API")
 
@@ -37,3 +37,9 @@ def health() -> dict[str, str]:
 def read_table(conn: DbConn) -> list[TableRow]:
     """The current league table, in league order."""
     return repository.get_league_table(conn)
+
+
+@app.get("/matches")
+def read_matches(conn: DbConn, team: str | None = None) -> list[MatchOut]:
+    """All matches in date order. Add ?team=Arsenal for one team's matches."""
+    return repository.get_matches(conn, team)
