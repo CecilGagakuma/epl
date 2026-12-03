@@ -8,11 +8,11 @@ from collections.abc import Iterator
 from typing import Annotated
 
 import psycopg
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 
 from epl import repository
 from epl.db import connect
-from epl.schemas import MatchOut, TableRow
+from epl.schemas import MatchOut, TableRow, TeamStats
 
 app = FastAPI(title="EPL Stats API")
 
@@ -43,3 +43,12 @@ def read_table(conn: DbConn) -> list[TableRow]:
 def read_matches(conn: DbConn, team: str | None = None) -> list[MatchOut]:
     """All matches in date order. Add ?team=Arsenal for one team's matches."""
     return repository.get_matches(conn, team)
+
+
+@app.get("/teams/{name}")
+def read_team(conn: DbConn, name: str) -> TeamStats:
+    """One team's stats: table position, shots, and home vs away record."""
+    stats = repository.get_team_stats(conn, name)
+    if stats is None:
+        raise HTTPException(status_code=404, detail=f"Team not found: {name}")
+    return stats

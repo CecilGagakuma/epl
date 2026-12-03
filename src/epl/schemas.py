@@ -34,3 +34,23 @@ class MatchOut(BaseModel):
     away_shots: int
     home_shots_on_target: int
     away_shots_on_target: int
+
+
+class VenueRecord(BaseModel):
+    """A team's results at home, or away."""
+
+    played: int
+    won: int
+    drawn: int
+    lost: int
+    goals_for: int
+    goals_against: int
+
+
+class TeamStats(TableRow):
+    """One team's full stats: its table row plus shots and home/away splits."""
+
+    shots: int
+    shots_on_target: int
+    home: VenueRecord
+    away: VenueRecord
