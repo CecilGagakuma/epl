@@ -4,12 +4,11 @@ Usage (from the project root, with Postgres running and data loaded):
     PYTHONPATH=src python src/epl/check_table.py data/E0.csv
 """
 
-import os
 import sys
 
 import psycopg
-from dotenv import load_dotenv
 
+from epl.db import connect
 from epl.loader import load_matches
 from epl.table import compute_table
 
@@ -38,14 +37,7 @@ def sql_table(conn: psycopg.Connection) -> list[tuple]:
 
 
 def main(csv_path: str) -> int:
-    load_dotenv()
-    with psycopg.connect(
-        host=os.environ.get("POSTGRES_HOST", "localhost"),
-        port=int(os.environ.get("POSTGRES_PORT", "5432")),
-        dbname=os.environ["POSTGRES_DB"],
-        user=os.environ["POSTGRES_USER"],
-        password=os.environ["POSTGRES_PASSWORD"],
-    ) as conn:
+    with connect() as conn:
         from_sql = sql_table(conn)
 
     from_python = python_table(csv_path)
